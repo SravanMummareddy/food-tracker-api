@@ -3,6 +3,8 @@ const express = require("express");
 const foodLogsRouter = require("./routes/foodLogs");
 const authRouter = require("./routes/auth");
 const meRouter = require("./routes/me");
+const foodEntriesRouter = require("./routes/foodEntries");
+
 
 const app = express();
 const PORT = 3000;
@@ -17,7 +19,7 @@ app.get("/health", (req, res) => {
 app.use("/food-logs", foodLogsRouter);
 app.use("/auth", authRouter);
 app.use("/me", meRouter);
-
+app.use("/food-entries", foodEntriesRouter);
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
