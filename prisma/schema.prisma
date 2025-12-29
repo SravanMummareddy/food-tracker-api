@@ -4,13 +4,10 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
-
-
 generator client {
   provider   = "prisma-client-js"
   engineType = "binary"
 }
-
 
 datasource db {
   provider = "postgresql"
@@ -23,7 +20,11 @@ model User {
   name         String?
   createdAt    DateTime @default(now())
 
-  foodLogs     FoodLog[]
+  foodLogs FoodLog[]
+
+  // NEW
+  settings    UserSettings?
+  foodEntries FoodEntry[]
 }
 
 model FoodLog {
@@ -32,6 +33,51 @@ model FoodLog {
   calories  Int
   createdAt DateTime @default(now())
 
-  userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+  OTHER
+}
+
+model UserSettings {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique
+  dailyCalorieGoal Int      @default(2000)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model FoodEntry {
+  id      Int      @id @default(autoincrement())
+  userId  Int
+  eatenAt DateTime @default(now())
+
+  mealType       MealType
+  customMealName String? // Option B support
+
+  // Manual entry fields for MVP (later will link FoodItem)
+  foodName String
+  quantity Float? // optional for now
+  unit     String? // "g", "ml", "serving", etc.
+
+  // Computed totals stored on entry (fast summaries)
+  calories Int
+  protein  Float? // grams
+  carbs    Float?
+  fat      Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, eatenAt])
 }
