@@ -1,6 +1,8 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { findUserByEmail, createUser } = require("../repositories/userRepository");
+const { createDefaultSettingsForUser } = require("../repositories/userSettingsRepository");
+
 
 function signToken(userId) {
     return jwt.sign(
@@ -20,6 +22,7 @@ async function register({ email, password, name }) {
 
     const passwordHash = await bcrypt.hash(password, 12); // 12 is a good default
     const user = await createUser(email, passwordHash, name);
+    await createDefaultSettingsForUser(user.id);
     const token = signToken(user.id);
 
     return { user, token };
