@@ -18,4 +18,71 @@ async function createFoodEntry(userId, data) {
     });
 }
 
-module.exports = { createFoodEntry };
+async function getEntries(userId) {
+    return prisma.foodEntry.findMany({
+        where: {
+            userId,
+        },
+    });
+}
+
+async function deleteFoodEntry(userId, foodEntryId) {
+    return prisma.foodEntry.delete({
+        where: {
+            id: foodEntryId,
+            userId,
+        },
+    });
+}
+
+async function updateFoodEntry(userId, foodEntryId, data) {
+    return prisma.foodEntry.update({
+        where: {
+            id: foodEntryId,
+            userId,
+        },
+        data,
+    });
+}
+
+
+async function getFoodEntry(userId, foodEntryId) {
+    return prisma.foodEntry.findUnique({
+        where: {
+            id: foodEntryId,
+            userId,
+        },
+    });
+}
+
+async function getEntriesForDay(userId, start, end) {
+    return prisma.foodEntry.findMany({
+        where: {
+            userId,
+            eatenAt: {
+                gte: start,
+                lt: end,
+            },
+        },
+    });
+}
+
+async function getDailyTotals(userId, start, end) {
+    return prisma.foodEntry.aggregate({
+        where: {
+            userId,
+            eatenAt: {
+                gte: start,
+                lt: end,
+            },
+        },
+        _sum: {
+            calories: true,
+            protein: true,
+            carbs: true,
+            fat: true,
+        },
+    });
+}
+
+module.exports = { createFoodEntry, getEntries, deleteFoodEntry, updateFoodEntry, getFoodEntry, getEntriesForDay, getDailyTotals };
